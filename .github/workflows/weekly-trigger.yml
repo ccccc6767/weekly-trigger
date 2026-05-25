@@ -1,0 +1,33 @@
+name: Weekly Trigger
+
+# 每周一早上 8:15（北京时间）触发
+on:
+  workflow_dispatch:  # 也允许手动触发（用于测试）
+  schedule:
+    - cron: '15 0 * * 1'  # UTC 周一 0:15 = 北京时间周一 08:15
+
+jobs:
+  trigger-weekly-report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call private repo's workflow_dispatch
+        run: |
+          echo "触发时间：$(date -u '+%Y-%m-%d %H:%M:%S') UTC"
+          echo "调用 private 仓库的 70mai-weekly workflow..."
+
+          response=$(curl -s -o /tmp/response.json -w "%{http_code}" \
+            -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${{ secrets.WEEKLY_TRIGGER_PAT }}" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/ccccc6767/-70mai-weekly/actions/workflows/weekly-brief.yml/dispatches" \
+            -d '{"ref":"main"}')
+
+          if [ "$response" = "204" ]; then
+            echo "✅ 成功触发 private 仓库的 workflow（HTTP 204）"
+          else
+            echo "❌ 失败，HTTP 状态码：$response"
+            echo "响应内容："
+            cat /tmp/response.json
+            exit 1
+          fi
