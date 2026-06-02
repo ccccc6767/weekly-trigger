@@ -1,10 +1,10 @@
 name: Weekly Trigger
 
-# 每周一早上 8:15（北京时间）触发
+# 每周一早上 9:15（北京时间）触发
 on:
   workflow_dispatch:  # 也允许手动触发（用于测试）
   schedule:
-    - cron: '15 0 * * 1'  # UTC 周一 0:15 = 北京时间周一 08:15
+    - cron: '15 1 * * 1'  # UTC 周一 0:15 = 北京时间周一 08:15
 
 jobs:
   trigger-weekly-report:
